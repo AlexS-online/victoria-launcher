@@ -245,6 +245,7 @@ fun HomeScreen(
     widgetHeightDp: Int,
     widgetsStacked: Boolean,
     widgetHeightAuto: Boolean,
+    widgetBeside: Boolean,
     hapticsEnabled: Boolean,
     nowPlayingEnabled: Boolean,
     nowPlayingHeightDp: Int,
@@ -415,6 +416,14 @@ fun HomeScreen(
     val currentItems = rememberUpdatedState(displayItems)
 
     // Folders sit alongside apps in the favorites block, so both bound its padding.
+    // The widget beside the favorites: it keeps its row (and its height) but the rows after it
+    // are lifted by that height, so the favorites run down one side while the widget fills the
+    // other. Lifting is a placement offset, so touches follow the rows. Not while editing,
+    // where the rows have to stay apart to be dragged, and not for a centered list, which has
+    // no empty side.
+    val besideOn = widgetBeside && !editMode && hasWidget && alignment != HomeAlignment.CENTER
+    val widgetRowIndex = displayItems.indexOfFirst { it is HomeItem.Widget }
+    val besideShiftPx = with(LocalDensity.current) { widgetHeightDp.dp.roundToPx() }
     val firstRowIndex = displayItems.indexOfFirst { it !is HomeItem.Widget }
     val lastRowIndex = displayItems.indexOfLast { it !is HomeItem.Widget }
 
@@ -1044,13 +1053,18 @@ fun HomeScreen(
                         // already set to taste, and moving it would be answering a complaint
                         // about the favorites by shifting something else.
                         .then(if (item is HomeItem.Widget) Modifier else stripInset)
+                        .then(
+                            if (besideOn && item !is HomeItem.Widget && index > widgetRowIndex)
+                                Modifier.offset { IntOffset(0, -besideShiftPx) }
+                            else Modifier
+                        )
                         .onGloballyPositioned { coords ->
                             val measured = measureKey(item)
                             itemHeights[measured] = coords.size.height
                             itemTops[measured] = coords.positionInWindow().y
                             refreshFavBounds()
                         }
-                        .zIndex(if (draggingIndex == index) 1f else 0f)
+                        .zIndex(if (draggingIndex == index) 1f else if (besideOn && item is HomeItem.Widget) 0.5f else 0f)
                         .graphicsLayer {
                             if (draggingIndex == index) {
                                 translationY = dragOffset
@@ -1076,7 +1090,12 @@ fun HomeScreen(
                                 modifier = Modifier
                                     .offset(x = widgetOffsetXDp.dp)
                                     .fillMaxWidth()
-                                    .padding(horizontal = widgetSidePaddingDp.dp),
+                                    .padding(horizontal = widgetSidePaddingDp.dp)
+                                    .padding(
+                                        // Clear of the favorites' column: their side padding, the icon, a gap.
+                                        start = if (besideOn && alignment == HomeAlignment.LEFT) (sidePaddingDp + iconSizeDp + 12).dp else 0.dp,
+                                        end = if (besideOn && alignment == HomeAlignment.RIGHT) (sidePaddingDp + iconSizeDp + 12).dp else 0.dp,
+                                    ),
                             )
                             // The widget is a row in the order like any other, so it needs a
                             // handle of its own to be moved among them.
@@ -1221,6 +1240,12 @@ fun HomeScreen(
                                 onCheckedChange = { widgetActions.onSetAutoHeight(it) },
                             )
                         }
+                        Spacer(Modifier.height(6.dp))
+                        CheckRow(
+                            label = stringResource(R.string.handle_widget_beside),
+                            checked = widgetBeside,
+                            onCheckedChange = { widgetActions.onSetBeside(it) },
+                        )
                     }
                     PaddingHandle(
                         editMode = editMode,

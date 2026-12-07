@@ -81,6 +81,7 @@ data class WidgetSlotActions(
     val onResizeFolderWidget: (folderId: String, widgetId: Int, heightDp: Int) -> Unit = { _, _, _ -> },
     val onSetFolderNowPlaying: (folderId: String, on: Boolean) -> Unit = { _, _ -> },
     val onSetAutoHeight: (on: Boolean) -> Unit = {},
+    val onSetBeside: (on: Boolean) -> Unit = {},
 )
 
 /** Whether [widgetId] is Victoria's own clock, the one widget that can size itself to fit. */
