@@ -423,7 +423,13 @@ fun HomeScreen(
     // no empty side.
     val besideOn = widgetBeside && !editMode && hasWidget && alignment != HomeAlignment.CENTER
     val widgetRowIndex = displayItems.indexOfFirst { it is HomeItem.Widget }
-    val besideShiftPx = with(LocalDensity.current) { widgetHeightDp.dp.roundToPx() }
+    // Beside means the widgets are stacked, the clock fits itself, and every other widget takes
+    // the set height and is kept clear of the favorites' column. The rows are lifted by those
+    // other widgets' height only: the clock stays above, full width.
+    val homeContext = LocalContext.current
+    val besideWidgets = if (besideOn) widgetIds.count { !isVictoriaClock(homeContext, it) } else 0
+    val besideShiftPx = with(LocalDensity.current) { (besideWidgets * widgetHeightDp).dp.roundToPx() }
+    val besideInsetDp = if (besideOn) sidePaddingDp + iconSizeDp + 12 else 0
     val firstRowIndex = displayItems.indexOfFirst { it !is HomeItem.Widget }
     val lastRowIndex = displayItems.indexOfLast { it !is HomeItem.Widget }
 
@@ -1082,20 +1088,17 @@ fun HomeScreen(
                             WidgetSlot(
                                 widgetIds = widgetIds,
                                 heightDp = widgetHeightDp,
-                                stacked = widgetsStacked,
-                                autoHeight = widgetHeightAuto,
+                                stacked = widgetsStacked || besideOn,
+                                autoHeight = widgetHeightAuto || besideOn,
+                                besideInsetDp = besideInsetDp,
+                                besideAtStart = alignment == HomeAlignment.LEFT,
                                 onEditLayout = { onEditModeChange(true) },
                                 actions = widgetActions,
                                 homeIntentTick = homeIntentTick,
                                 modifier = Modifier
                                     .offset(x = widgetOffsetXDp.dp)
                                     .fillMaxWidth()
-                                    .padding(horizontal = widgetSidePaddingDp.dp)
-                                    .padding(
-                                        // Clear of the favorites' column: their side padding, the icon, a gap.
-                                        start = if (besideOn && alignment == HomeAlignment.LEFT) (sidePaddingDp + iconSizeDp + 12).dp else 0.dp,
-                                        end = if (besideOn && alignment == HomeAlignment.RIGHT) (sidePaddingDp + iconSizeDp + 12).dp else 0.dp,
-                                    ),
+                                    .padding(horizontal = widgetSidePaddingDp.dp),
                             )
                             // The widget is a row in the order like any other, so it needs a
                             // handle of its own to be moved among them.

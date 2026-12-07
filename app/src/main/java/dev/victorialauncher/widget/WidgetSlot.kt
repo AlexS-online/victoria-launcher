@@ -114,8 +114,15 @@ fun WidgetSlot(
     actions: WidgetSlotActions,
     /** Bumped when HOME is pressed on a home screen already showing, so the stack goes back. */
     homeIntentTick: Int,
+    /**
+     * Beside the favorites: every widget but Victoria's clock keeps this far clear of the side
+     * the favorites are on ([besideAtStart] says which), so it fills the empty side. Stacked only.
+     */
+    besideInsetDp: Int = 0,
+    besideAtStart: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    val slotContext = LocalContext.current
     var menuExpanded by remember { mutableStateOf(false) }
     var menuOffset by remember { mutableStateOf(DpOffset.Zero) }
     var menuForId by remember { mutableStateOf(-1) }
@@ -144,7 +151,9 @@ fun WidgetSlot(
             Column(Modifier.fillMaxSize()) {
                 widgetIds.forEach { id ->
                     key(id) {
-                        Box(Modifier.fillMaxWidth().height(pageHeight(id).dp)) {
+                        val inset = if (besideInsetDp > 0 && !isVictoriaClock(slotContext, id)) besideInsetDp.dp else 0.dp
+                        Box(Modifier.fillMaxWidth().height(pageHeight(id).dp)
+                            .padding(start = if (besideAtStart) inset else 0.dp, end = if (besideAtStart) 0.dp else inset)) {
                             WidgetPage(
                                 widgetId = id,
                                 onPressAndHold = { x, y -> openMenu(id, x, y) },
