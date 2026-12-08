@@ -39,7 +39,8 @@
     <string name="handle_widget_bottom">Виджет: нижний отступ</string>
     <string name="handle_widget_height">Виджет: высота</string>
     <string name="handle_widget_height_auto">Автовысота (часы Victoria)</string>
-    <string name="handle_widget_beside">Рядом со значками, на пустой стороне</string>
+    <string name="handle_widget_beside">Рядом со значками: первый виджет сверху, остальные на пустой стороне</string>
+    <string name="handle_widget_beside_height">Высота виджетов рядом</string>
     <string name="handle_widget_side_padding">Виджет: боковой отступ</string>
     <string name="handle_widget_offset_x">Виджет: сдвиг влево / вправо</string>
     <string name="handle_az_range">Настройка алфавитной волны</string>

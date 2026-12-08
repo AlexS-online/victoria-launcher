@@ -246,6 +246,7 @@ fun HomeScreen(
     widgetsStacked: Boolean,
     widgetHeightAuto: Boolean,
     widgetBeside: Boolean,
+    widgetBesideHeightDp: Int,
     hapticsEnabled: Boolean,
     nowPlayingEnabled: Boolean,
     nowPlayingHeightDp: Int,
@@ -423,12 +424,12 @@ fun HomeScreen(
     // no empty side.
     val besideOn = widgetBeside && !editMode && hasWidget && alignment != HomeAlignment.CENTER
     val widgetRowIndex = displayItems.indexOfFirst { it is HomeItem.Widget }
-    // Beside means the widgets are stacked, the clock fits itself, and every other widget takes
-    // the set height and is kept clear of the favorites' column. The rows are lifted by those
-    // other widgets' height only: the clock stays above, full width.
-    val homeContext = LocalContext.current
-    val besideWidgets = if (besideOn) widgetIds.count { !isVictoriaClock(homeContext, it) } else 0
-    val besideShiftPx = with(LocalDensity.current) { (besideWidgets * widgetHeightDp).dp.roundToPx() }
+    // Beside means the widgets are stacked: the first keeps its place and height, full width,
+    // and every other one takes its own height under it, kept clear of the favorites' column.
+    // The rows are lifted by those other widgets' height, so the favorites end up exactly where
+    // they were with the first widget alone, and the others fill the empty side next to them.
+    val besideWidgets = if (besideOn) (widgetIds.size - 1).coerceAtLeast(0) else 0
+    val besideShiftPx = with(LocalDensity.current) { (besideWidgets * widgetBesideHeightDp).dp.roundToPx() }
     val besideInsetDp = if (besideOn) sidePaddingDp + iconSizeDp + 12 else 0
     val firstRowIndex = displayItems.indexOfFirst { it !is HomeItem.Widget }
     val lastRowIndex = displayItems.indexOfLast { it !is HomeItem.Widget }
@@ -1089,8 +1090,9 @@ fun HomeScreen(
                                 widgetIds = widgetIds,
                                 heightDp = widgetHeightDp,
                                 stacked = widgetsStacked || besideOn,
-                                autoHeight = widgetHeightAuto || besideOn,
+                                autoHeight = widgetHeightAuto,
                                 besideInsetDp = besideInsetDp,
+                                besideHeightDp = widgetBesideHeightDp,
                                 besideAtStart = alignment == HomeAlignment.LEFT,
                                 onEditLayout = { onEditModeChange(true) },
                                 actions = widgetActions,
@@ -1249,6 +1251,17 @@ fun HomeScreen(
                             checked = widgetBeside,
                             onCheckedChange = { widgetActions.onSetBeside(it) },
                         )
+                        if (widgetBeside) {
+                            Spacer(Modifier.height(6.dp))
+                            StepperRow(
+                                label = stringResource(R.string.handle_widget_beside_height),
+                                value = widgetBesideHeightDp,
+                                range = 80..900,
+                                step = HEIGHT_STEP_DP,
+                                onChange = { widgetActions.onResizeBeside(it) },
+                                contentColor = contentColor,
+                            )
+                        }
                     }
                     PaddingHandle(
                         editMode = editMode,

@@ -366,6 +366,7 @@ fun VictoriaNavHost(
     val widgetsStacked by app.prefs.widgetsStacked.collectAsState(initial = false)
     val widgetHeightAuto by app.prefs.widgetHeightAuto.collectAsState(initial = false)
     val widgetBeside by app.prefs.widgetBeside.collectAsState(initial = false)
+    val widgetBesideHeightDp by app.prefs.widgetBesideHeightDp.collectAsState(initial = 420)
     val nowPlayingEnabled by app.prefs.nowPlayingEnabled.collectAsState(initial = false)
     val folders by app.prefs.folders.collectAsState(initial = emptyList())
     val widgetIds by app.prefs.widgetIds.collectAsState(initial = emptyList())
@@ -706,6 +707,7 @@ fun VictoriaNavHost(
             onResize = { newHeight -> scope.launch { app.prefs.setWidgetHeightDp(newHeight) } },
             onSetAutoHeight = { on -> scope.launch { app.prefs.setWidgetHeightAuto(on) } },
             onSetBeside = { on -> scope.launch { app.prefs.setWidgetBeside(on) } },
+            onResizeBeside = { h -> scope.launch { app.prefs.setWidgetBesideHeightDp(h) } },
             onOpenSettings = { navController.navigate("settings") },
             onAddWidgetToFolder = { folderId ->
                 folderWidgetTarget = folderId
@@ -762,6 +764,7 @@ fun VictoriaNavHost(
                 widgetsStacked = widgetsStacked,
                 widgetHeightAuto = widgetHeightAuto,
                 widgetBeside = widgetBeside,
+                widgetBesideHeightDp = widgetBesideHeightDp,
                 widgetActions = widgetActions,
                 launchCounts = launchCounts,
                 // Both flows start at a value that shows nothing, so the dialog can't flash

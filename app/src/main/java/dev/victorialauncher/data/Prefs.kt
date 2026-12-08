@@ -211,6 +211,7 @@ class Prefs(private val context: Context) {
         val WIDGETS_STACKED = booleanPreferencesKey("widgets_stacked")
         val WIDGET_HEIGHT_AUTO = booleanPreferencesKey("widget_height_auto")
         val WIDGET_BESIDE = booleanPreferencesKey("widget_beside")
+        val WIDGET_BESIDE_HEIGHT_DP = intPreferencesKey("widget_beside_height_dp")
         val WIDGET_SIDE_PADDING_DP = intPreferencesKey("widget_side_padding_dp")
         val WIDGET_OFFSET_X_DP = intPreferencesKey("widget_offset_x_dp")
         val SWIPE_UP_OPENS_LIST = booleanPreferencesKey("swipe_up_opens_list")
@@ -604,6 +605,13 @@ class Prefs(private val context: Context) {
 
     suspend fun setWidgetBeside(v: Boolean) {
         context.dataStore.edit { it[Keys.WIDGET_BESIDE] = v }
+    }
+
+    /** How tall the widgets beside the favorites are; the first widget keeps the ordinary height. */
+    val widgetBesideHeightDp: Flow<Int> = data.map { it[Keys.WIDGET_BESIDE_HEIGHT_DP] ?: 420 }.distinctUntilChanged()
+
+    suspend fun setWidgetBesideHeightDp(v: Int) {
+        context.dataStore.edit { it[Keys.WIDGET_BESIDE_HEIGHT_DP] = v }
     }
 
     val widgetIds: Flow<List<Int>> = data.map { readWidgetIds(it) }.distinctUntilChanged()

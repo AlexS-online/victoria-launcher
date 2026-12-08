@@ -82,6 +82,7 @@ data class WidgetSlotActions(
     val onSetFolderNowPlaying: (folderId: String, on: Boolean) -> Unit = { _, _ -> },
     val onSetAutoHeight: (on: Boolean) -> Unit = {},
     val onSetBeside: (on: Boolean) -> Unit = {},
+    val onResizeBeside: (heightDp: Int) -> Unit = {},
 )
 
 /** Whether [widgetId] is Victoria's own clock, the one widget that can size itself to fit. */
@@ -115,14 +116,15 @@ fun WidgetSlot(
     /** Bumped when HOME is pressed on a home screen already showing, so the stack goes back. */
     homeIntentTick: Int,
     /**
-     * Beside the favorites: every widget but Victoria's clock keeps this far clear of the side
-     * the favorites are on ([besideAtStart] says which), so it fills the empty side. Stacked only.
+     * Beside the favorites (stacked only): every widget after the first keeps this far clear of
+     * the side the favorites are on ([besideAtStart] says which), at [besideHeightDp], so it
+     * fills the empty side. The first widget is left exactly as it is.
      */
     besideInsetDp: Int = 0,
     besideAtStart: Boolean = false,
+    besideHeightDp: Int = 420,
     modifier: Modifier = Modifier,
 ) {
-    val slotContext = LocalContext.current
     var menuExpanded by remember { mutableStateOf(false) }
     var menuOffset by remember { mutableStateOf(DpOffset.Zero) }
     var menuForId by remember { mutableStateOf(-1) }
@@ -138,7 +140,8 @@ fun WidgetSlot(
     // than used as a floor: a floor kept the very gap this is here to close, and the value is
     // still there for whenever auto is turned off.
     val fitted = remember { mutableStateMapOf<Int, Int>() }
-    fun pageHeight(id: Int): Int = if (autoHeight) fitted[id] ?: heightDp else heightDp
+    fun isBeside(id: Int) = besideInsetDp > 0 && stacked && widgetIds.indexOf(id) >= 1
+    fun pageHeight(id: Int): Int = if (isBeside(id)) besideHeightDp else if (autoHeight) fitted[id] ?: heightDp else heightDp
     fun fitTo(id: Int): ((Int) -> Unit)? = if (autoHeight) ({ h -> fitted[id] = h }) else null
     // Swiped pages still share one height, the tallest, so a swipe never moves the favorites.
     val slotHeight = when {
@@ -151,7 +154,7 @@ fun WidgetSlot(
             Column(Modifier.fillMaxSize()) {
                 widgetIds.forEach { id ->
                     key(id) {
-                        val inset = if (besideInsetDp > 0 && !isVictoriaClock(slotContext, id)) besideInsetDp.dp else 0.dp
+                        val inset = if (isBeside(id)) besideInsetDp.dp else 0.dp
                         Box(Modifier.fillMaxWidth().height(pageHeight(id).dp)
                             .padding(start = if (besideAtStart) inset else 0.dp, end = if (besideAtStart) 0.dp else inset)) {
                             WidgetPage(
