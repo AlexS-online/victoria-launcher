@@ -247,6 +247,7 @@ fun HomeScreen(
     widgetHeightAuto: Boolean,
     widgetBeside: Boolean,
     widgetBesideHeightDp: Int,
+    widgetBesideGapDp: Int,
     hapticsEnabled: Boolean,
     nowPlayingEnabled: Boolean,
     nowPlayingHeightDp: Int,
@@ -430,7 +431,7 @@ fun HomeScreen(
     // they were with the first widget alone, and the others fill the empty side next to them.
     val besideWidgets = if (besideOn) (widgetIds.size - 1).coerceAtLeast(0) else 0
     val besideShiftPx = with(LocalDensity.current) { (besideWidgets * widgetBesideHeightDp).dp.roundToPx() }
-    val besideInsetDp = if (besideOn) sidePaddingDp + iconSizeDp + 12 else 0
+    val besideInsetDp = if (besideOn) sidePaddingDp + iconSizeDp + widgetBesideGapDp else 0
     val firstRowIndex = displayItems.indexOfFirst { it !is HomeItem.Widget }
     val lastRowIndex = displayItems.indexOfLast { it !is HomeItem.Widget }
 
@@ -1259,6 +1260,15 @@ fun HomeScreen(
                                 range = 80..900,
                                 step = HEIGHT_STEP_DP,
                                 onChange = { widgetActions.onResizeBeside(it) },
+                                contentColor = contentColor,
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            StepperRow(
+                                label = stringResource(R.string.handle_widget_beside_gap),
+                                value = widgetBesideGapDp,
+                                range = 0..200,
+                                step = PADDING_STEP_DP,
+                                onChange = { widgetActions.onSetBesideGap(it) },
                                 contentColor = contentColor,
                             )
                         }

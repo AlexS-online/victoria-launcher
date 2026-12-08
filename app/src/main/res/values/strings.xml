@@ -41,6 +41,7 @@
     <string name="handle_widget_height_auto">Auto height (Victoria clock)</string>
     <string name="handle_widget_beside">Beside the favorites: first widget on top, the rest on the empty side</string>
     <string name="handle_widget_beside_height">Height of the widgets beside</string>
+    <string name="handle_widget_beside_gap">Gap between the widgets beside and the icons</string>
     <string name="handle_widget_side_padding">Widget side padding</string>
     <string name="handle_widget_offset_x">Widget left / right</string>
     <string name="handle_az_range">A-Z strip range</string>

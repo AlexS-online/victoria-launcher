@@ -83,6 +83,7 @@ data class WidgetSlotActions(
     val onSetAutoHeight: (on: Boolean) -> Unit = {},
     val onSetBeside: (on: Boolean) -> Unit = {},
     val onResizeBeside: (heightDp: Int) -> Unit = {},
+    val onSetBesideGap: (gapDp: Int) -> Unit = {},
 )
 
 /** Whether [widgetId] is Victoria's own clock, the one widget that can size itself to fit. */

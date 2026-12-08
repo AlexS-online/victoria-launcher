@@ -212,6 +212,7 @@ class Prefs(private val context: Context) {
         val WIDGET_HEIGHT_AUTO = booleanPreferencesKey("widget_height_auto")
         val WIDGET_BESIDE = booleanPreferencesKey("widget_beside")
         val WIDGET_BESIDE_HEIGHT_DP = intPreferencesKey("widget_beside_height_dp")
+        val WIDGET_BESIDE_GAP_DP = intPreferencesKey("widget_beside_gap_dp")
         val WIDGET_SIDE_PADDING_DP = intPreferencesKey("widget_side_padding_dp")
         val WIDGET_OFFSET_X_DP = intPreferencesKey("widget_offset_x_dp")
         val SWIPE_UP_OPENS_LIST = booleanPreferencesKey("swipe_up_opens_list")
@@ -612,6 +613,13 @@ class Prefs(private val context: Context) {
 
     suspend fun setWidgetBesideHeightDp(v: Int) {
         context.dataStore.edit { it[Keys.WIDGET_BESIDE_HEIGHT_DP] = v }
+    }
+
+    /** The gap kept between a widget beside the favorites and the favorites' column; it sets the widget's width. */
+    val widgetBesideGapDp: Flow<Int> = data.map { it[Keys.WIDGET_BESIDE_GAP_DP] ?: 24 }.distinctUntilChanged()
+
+    suspend fun setWidgetBesideGapDp(v: Int) {
+        context.dataStore.edit { it[Keys.WIDGET_BESIDE_GAP_DP] = v.coerceIn(0, 200) }
     }
 
     val widgetIds: Flow<List<Int>> = data.map { readWidgetIds(it) }.distinctUntilChanged()
