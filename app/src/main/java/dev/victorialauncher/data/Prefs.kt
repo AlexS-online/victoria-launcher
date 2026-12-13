@@ -645,9 +645,9 @@ class Prefs(private val context: Context) {
     val swipeUpOpensList: Flow<Boolean> =
         data.map { it[Keys.SWIPE_UP_OPENS_LIST] ?: false }.distinctUntilChanged()
 
-    /** Whether pushing up past the end of the home screen opens the system's recent apps. */
+    /** Whether pushing up past the end of the home screen opens the system's recent apps. On by default in this fork. */
     val swipeUpOpensRecents: Flow<Boolean> =
-        data.map { it[Keys.SWIPE_UP_OPENS_RECENTS] ?: false }.distinctUntilChanged()
+        data.map { it[Keys.SWIPE_UP_OPENS_RECENTS] ?: true }.distinctUntilChanged()
 
     val appListSearchEnabled: Flow<Boolean> =
         data.map { it[Keys.APPLIST_SEARCH_ENABLED] ?: false }.distinctUntilChanged()

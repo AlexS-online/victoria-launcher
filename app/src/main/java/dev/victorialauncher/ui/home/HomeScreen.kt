@@ -112,6 +112,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalDensity
@@ -585,8 +586,20 @@ fun HomeScreen(
     val offsetY = remember { Animatable(0f) }
     var viewportHeight by remember { mutableIntStateOf(0) }
     var contentHeight by remember { mutableIntStateOf(0) }
-    val minOffset = remember(viewportHeight, contentHeight) {
-        minOf(0f, (viewportHeight - contentHeight).toFloat())
+    // Bottom of the widget row inside the stack, for beside mode below.
+    var widgetBottomPx by remember { mutableIntStateOf(0) }
+    // How tall the stack really is on screen. Beside mode lifts the rows after the widget
+    // with a placement offset, which the column's measured height knows nothing about: it
+    // still counts them at their old place, a whole widget lower. That phantom height made
+    // a stack that fits the screen scroll up into empty wallpaper, and a swipe up had to
+    // drag through all of it before it reached the end where recent apps (or the list) open.
+    val stackHeight = if (besideShiftPx > 0) {
+        maxOf(contentHeight - besideShiftPx, widgetBottomPx)
+    } else {
+        contentHeight
+    }
+    val minOffset = remember(viewportHeight, stackHeight) {
+        minOf(0f, (viewportHeight - stackHeight).toFloat())
     }
     // Back to the top on HOME, for the same reason the app list closes on it: the home screen
     // you get back is the one you arranged, not the one you last dragged out of the way.
@@ -627,7 +640,7 @@ fun HomeScreen(
             val overflow = top + height - (viewportHeight - bottomInsetPx)
             // Up by what is hidden, but never so far that the folder's own name leaves the top.
             if (overflow > 0f) {
-                val floor = minOf(0f, (viewportHeight - contentHeight).toFloat())
+                val floor = minOf(0f, (viewportHeight - stackHeight).toFloat())
                 val target = (offsetY.value - minOf(overflow, top)).coerceIn(floor, 0f)
                 if (target != offsetY.value) offsetY.snapTo(target)
             }
@@ -745,7 +758,7 @@ fun HomeScreen(
             .then(
                 // Only worth a pointer handler when something is actually bound to it.
                 if (quickLaunchEnabled) {
-                    Modifier.pointerInput(editMode, contentHeight) {
+                    Modifier.pointerInput(editMode, stackHeight) {
                         var eligible = false
                         var travelled = 0f
                         detectHorizontalDragGestures(
@@ -755,7 +768,7 @@ fun HomeScreen(
                                 // leave any space (#131). A row that swipes for its shortcuts
                                 // still claims the gesture first.
                                 eligible = !editMode && (
-                                    start.y > offsetY.value + contentHeight ||
+                                    start.y > offsetY.value + stackHeight ||
                                         start.y > size.height * (1f - QUICK_LAUNCH_BOTTOM_FRACTION)
                                     )
                                 travelled = 0f
@@ -1070,6 +1083,9 @@ fun HomeScreen(
                             val measured = measureKey(item)
                             itemHeights[measured] = coords.size.height
                             itemTops[measured] = coords.positionInWindow().y
+                            if (item is HomeItem.Widget) {
+                                widgetBottomPx = (coords.positionInParent().y + coords.size.height).roundToInt()
+                            }
                             refreshFavBounds()
                         }
                         .zIndex(if (draggingIndex == index) 1f else if (besideOn && item is HomeItem.Widget) 0.5f else 0f)
