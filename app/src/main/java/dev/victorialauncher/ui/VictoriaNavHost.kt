@@ -374,7 +374,7 @@ fun VictoriaNavHost(
     val widgetSidePaddingDp by app.prefs.widgetSidePaddingDp.collectAsState(initial = sidePaddingDp)
     val widgetOffsetXDp by app.prefs.widgetOffsetXDp.collectAsState(initial = 0)
     val swipeUpOpensList by app.prefs.swipeUpOpensList.collectAsState(initial = false)
-    val swipeUpOpensRecents by app.prefs.swipeUpOpensRecents.collectAsState(initial = false)
+    val swipeUpOpensRecents by app.prefs.swipeUpOpensRecents.collectAsState(initial = true)
     val appListSearchEnabled by app.prefs.appListSearchEnabled.collectAsState(initial = false)
     val appListSearchBottom by app.prefs.appListSearchBottom.collectAsState(initial = false)
     val sectionTopPercent by app.prefs.sectionTopPercent.collectAsState(initial = 26)

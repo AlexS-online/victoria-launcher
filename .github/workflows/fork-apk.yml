@@ -3,6 +3,10 @@ name: Fork APK
 on:
   push:
     branches: [fork-main, smooth-scrub]
+  # A pull request into the build branch gets the same fork-signed APK as an artifact,
+  # so it can be tried over the installed build before merging; it is not published.
+  pull_request:
+    branches: [smooth-scrub]
   workflow_dispatch:
 
 permissions:
@@ -51,6 +55,7 @@ jobs:
       # The GitHub app does not show workflow artifacts, so the APK also goes to a release
       # that is replaced on every build: one fixed place to download it from, app or browser.
       - name: Publish to the fork-latest release
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
