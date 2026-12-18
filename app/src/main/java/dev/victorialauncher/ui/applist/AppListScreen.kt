@@ -141,6 +141,7 @@ import dev.victorialauncher.data.IconSide
 import dev.victorialauncher.data.ShortcutSwipe
 import dev.victorialauncher.ui.common.AppIcon
 import dev.victorialauncher.ui.common.AppShortcutMenu
+import dev.victorialauncher.ui.common.rememberShortcutSwipe
 import dev.victorialauncher.ui.common.swipeForShortcuts
 import dev.victorialauncher.ui.common.LocalIconConfig
 import dev.victorialauncher.ui.common.recordTouchPosition
@@ -1675,6 +1676,9 @@ private fun AppRow(
     val pressed by interaction.collectIsPressedAsState()
     val density = LocalDensity.current
     var shortcutMenu by remember { mutableStateOf(false) }
+    val shortcutSwipeAction = rememberShortcutSwipe()
+    // The swipe keeps the first lambda it was given, so it reads the row's app through this.
+    val swipedApp by rememberUpdatedState(app)
 
     Box {
         Row(
@@ -1684,7 +1688,7 @@ private fun AppRow(
                 // whole row rather than 20dp to the left of the finger.
                 .recordTouchPosition(touchPosition)
                 .swipeForShortcuts(shortcutSwipe, app.kind == EntryKind.APP) {
-                    shortcutMenu = true
+                    shortcutSwipeAction(swipedApp) { shortcutMenu = true }
                 }
                 .padding(horizontal = 20.dp)
                 .background(

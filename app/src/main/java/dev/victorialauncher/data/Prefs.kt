@@ -228,6 +228,7 @@ class Prefs(private val context: Context) {
         val EDGE_ZONE_INSET_AUTO = booleanPreferencesKey("edge_zone_inset_auto")
         val QUICK_LAUNCH_LEFT = stringPreferencesKey(PREF_QUICK_LAUNCH_LEFT)
         val QUICK_LAUNCH_RIGHT = stringPreferencesKey(PREF_QUICK_LAUNCH_RIGHT)
+        val SWIPE_SHORTCUTS = stringPreferencesKey(PREF_SWIPE_SHORTCUTS)
         val LAYOUT_DEFAULTS_VERSION = intPreferencesKey("layout_defaults_version")
         val WELCOME_SEEN = booleanPreferencesKey("welcome_seen")
         val DIM_OTHERS_SCRUBBING = booleanPreferencesKey("dim_others_scrubbing")
@@ -465,6 +466,22 @@ class Prefs(private val context: Context) {
                 ?.let { name -> runCatching { ShortcutSwipe.valueOf(name) }.getOrNull() }
                 ?: if (prefs[Keys.SWIPE_FOR_SHORTCUTS] == false) ShortcutSwipe.OFF else ShortcutSwipe.RIGHT
         }.distinctUntilChanged()
+
+    /**
+     * For each app, the one of its shortcuts that the shortcut swipe starts straight away
+     * instead of opening the menu. App key to shortcut id; an app not in here gets the menu.
+     */
+    val swipeShortcuts: Flow<Map<String, String>> =
+        data.map { pref -> jsonToMap(pref[Keys.SWIPE_SHORTCUTS]) }.distinctUntilChanged()
+
+    /** Sets, or with null clears, the shortcut the swipe on [componentKey] starts. */
+    suspend fun setSwipeShortcut(componentKey: String, shortcutId: String?) {
+        context.dataStore.edit { pref ->
+            val map = jsonToMap(pref[Keys.SWIPE_SHORTCUTS]).toMutableMap()
+            if (shortcutId.isNullOrBlank()) map.remove(componentKey) else map[componentKey] = shortcutId
+            pref[Keys.SWIPE_SHORTCUTS] = mapToJson(map)
+        }
+    }
 
     /**
      * Whether the launcher turns with the device.
@@ -1045,6 +1062,9 @@ class Prefs(private val context: Context) {
 
             val icons = jsonToMap(pref[Keys.ICON_OVERRIDES])
             if (componentKey in icons) pref[Keys.ICON_OVERRIDES] = mapToJson(icons - componentKey)
+
+            val swipes = jsonToMap(pref[Keys.SWIPE_SHORTCUTS])
+            if (componentKey in swipes) pref[Keys.SWIPE_SHORTCUTS] = mapToJson(swipes - componentKey)
 
             val hidden = pref[Keys.HIDDEN_APPS] ?: emptySet()
             if (componentKey in hidden) pref[Keys.HIDDEN_APPS] = hidden - componentKey

@@ -342,7 +342,7 @@
     <string name="frequent_excluded_count">Исключены (%1$d)</string>
     <string name="frequent_excluded_add">Исключить приложение</string>
     <string name="settings_swipe_shortcuts">Свайп по приложению для его ярлыков</string>
-    <string name="settings_swipe_shortcuts_detail">Проведите по избранному или строке списка приложений. Приложения без ярлыков ничего не делают</string>
+    <string name="settings_swipe_shortcuts_detail">Проведите по избранному или строке списка приложений. Приложения без ярлыков ничего не делают. Долгое нажатие на ярлык в этом меню — и свайп будет сразу открывать его</string>
     <string name="shortcut_swipe_off">Выкл.</string>
     <string name="shortcut_swipe_right">Свайп вправо</string>
     <string name="shortcut_swipe_left">Свайп влево</string>
@@ -425,6 +425,9 @@
     <string name="shortcut_pin_from">Из %1$s</string>
     <string name="shortcut_pin_add">Добавить</string>
     <string name="shortcut_pin_failed">Не удалось подтвердить, что ярлык закреплён</string>
+    <string name="shortcut_swipe_set">Свайп теперь открывает «%1$s»</string>
+    <string name="shortcut_swipe_cleared">Свайп снова открывает меню ярлыков</string>
+    <string name="shortcut_swipe_marker">Открывается свайпом</string>
     <string name="shortcut_unpin_failed">Не удалось удалить ярлык</string>
     <string name="now_playing_placeholder">Сейчас играет</string>
     <plurals name="widget_clock_notification_count">

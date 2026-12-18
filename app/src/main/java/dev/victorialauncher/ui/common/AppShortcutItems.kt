@@ -2,10 +2,29 @@
 package dev.victorialauncher.ui.common
 
 import android.content.pm.ShortcutInfo
+import android.widget.Toast
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.TextUnit
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
@@ -65,6 +84,11 @@ fun AppShortcutItems(
         }
     }
 
+    val swipeChoices by victoriaApp.prefs.swipeShortcuts.collectAsState(initial = emptyMap())
+    val swipeChoice = swipeChoices[app.key]
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+
     if (shortcuts.isEmpty()) return
 
     shortcuts.forEach { shortcut ->
@@ -78,25 +102,117 @@ fun AppShortcutItems(
                     ?.asImageBitmap()
             }.getOrNull()
         }
-        DropdownMenuItem(
-            text = { Text(label, fontSize = labelSizeSp.sp) },
-            leadingIcon = icon?.let {
-                { Image(bitmap = it, contentDescription = null, modifier = Modifier.size(iconDp)) }
-            },
-            // Kept as an entry of its own, so it can be a favorite, go in a folder, and so on.
-            trailingIcon = {
-                IconButton(onClick = {
-                    victoriaApp.appRepository.pinAppShortcut(app, shortcut)
-                    onStarted()
-                }) {
-                    Icon(Icons.Filled.StarBorder, contentDescription = stringResource(R.string.applist_add_favorite))
-                }
-            },
+        val isSwipeChoice = swipeChoice == shortcut.id
+        ShortcutRow(
+            label = label,
+            fontSize = labelSizeSp.sp,
+            icon = icon,
+            iconDp = iconDp,
+            isSwipeChoice = isSwipeChoice,
             onClick = {
                 victoriaApp.appRepository.startAppShortcut(shortcut)
                 onStarted()
             },
+            // A long press makes this the one the swipe starts by itself, and a long press on
+            // the one already chosen gives the swipe its menu back.
+            onLongClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                val picked = if (isSwipeChoice) null else shortcut.id
+                scope.launch { victoriaApp.prefs.setSwipeShortcut(app.key, picked) }
+                Toast.makeText(
+                    context,
+                    if (picked == null) context.getString(R.string.shortcut_swipe_cleared)
+                    else context.getString(R.string.shortcut_swipe_set, label),
+                    Toast.LENGTH_SHORT,
+                ).show()
+            },
+            // Kept as an entry of its own, so it can be a favorite, go in a folder, and so on.
+            onPin = {
+                victoriaApp.appRepository.pinAppShortcut(app, shortcut)
+                onStarted()
+            },
         )
+    }
+}
+
+/**
+ * One shortcut in the menu. Drawn here rather than as a DropdownMenuItem because that one only
+ * answers a tap, and the long press is what picks a shortcut for the swipe. Same padding,
+ * height and type as a DropdownMenuItem, so it still reads as one.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ShortcutRow(
+    label: String,
+    fontSize: TextUnit,
+    icon: ImageBitmap?,
+    iconDp: Dp,
+    isSwipeChoice: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onPin: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .heightIn(min = 48.dp)
+            .padding(MenuDefaults.DropdownMenuItemContentPadding),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            Image(bitmap = icon, contentDescription = null, modifier = Modifier.size(iconDp))
+            Spacer(Modifier.width(12.dp))
+        }
+        Text(
+            label,
+            fontSize = fontSize,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        if (isSwipeChoice) {
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                Icons.Filled.Check,
+                contentDescription = stringResource(R.string.shortcut_swipe_marker),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        IconButton(onClick = onPin) {
+            Icon(Icons.Filled.StarBorder, contentDescription = stringResource(R.string.applist_add_favorite))
+        }
+    }
+}
+
+/**
+ * What the shortcut swipe does on a row: start the shortcut picked for that app with a long
+ * press in its shortcut menu, or open the menu when none is picked. The menu opens too when the
+ * picked one is gone, because the app removed it or no longer publishes it.
+ *
+ * The picks are read when the swipe fires rather than when the row was drawn, since the
+ * gesture holds on to the first lambda it was given.
+ */
+@Composable
+fun rememberShortcutSwipe(): (app: AppInfo, openMenu: () -> Unit) -> Unit {
+    val victoriaApp = LocalContext.current.applicationContext as VictoriaApp
+    val choices = victoriaApp.prefs.swipeShortcuts.collectAsState(initial = emptyMap())
+    val scope = rememberCoroutineScope()
+    return remember {
+        { app, openMenu ->
+            val id = choices.value[app.key]
+            if (id == null) {
+                openMenu()
+            } else {
+                scope.launch {
+                    val shortcut = withContext(Dispatchers.IO) {
+                        victoriaApp.appRepository.appShortcuts(app).firstOrNull { it.id == id }
+                    }
+                    if (shortcut == null || !victoriaApp.appRepository.startAppShortcut(shortcut)) openMenu()
+                }
+            }
+        }
     }
 }
 

@@ -252,7 +252,7 @@
     <string name="text_color_custom">Custom</string>
     <string name="text_color_pick">Pick a color</string>
     <string name="settings_swipe_shortcuts">Swipe an app for its shortcuts</string>
-    <string name="settings_swipe_shortcuts_detail">Swipe a favorite or a row in the app list. Apps that publish none do nothing</string>
+    <string name="settings_swipe_shortcuts_detail">Swipe a favorite or a row in the app list. Apps that publish none do nothing. Long-press a shortcut in that menu and the swipe opens it straight away</string>
     <string name="shortcut_swipe_off">Off</string>
     <string name="shortcut_swipe_right">Swipe right</string>
     <string name="shortcut_swipe_left">Swipe left</string>
@@ -415,6 +415,9 @@
     <string name="shortcut_pin_from">From %1$s</string>
     <string name="shortcut_pin_add">Add</string>
     <string name="shortcut_pin_failed">Couldn\'t confirm the shortcut was pinned</string>
+    <string name="shortcut_swipe_set">The swipe now opens “%1$s”</string>
+    <string name="shortcut_swipe_cleared">The swipe opens the shortcut menu again</string>
+    <string name="shortcut_swipe_marker">Opened by the swipe</string>
     <string name="shortcut_unpin_failed">Couldn\'t remove the shortcut</string>
 
     <!-- Now Playing -->
