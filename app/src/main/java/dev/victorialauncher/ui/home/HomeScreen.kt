@@ -145,6 +145,7 @@ import dev.victorialauncher.ui.common.AppIcon
 import dev.victorialauncher.ui.common.NotificationBadge
 import dev.victorialauncher.ui.common.badgeFill
 import dev.victorialauncher.ui.common.notificationBadgeCount
+import dev.victorialauncher.ui.common.rememberShortcutSwipe
 import dev.victorialauncher.ui.common.swipeForShortcuts
 import dev.victorialauncher.ui.common.AppShortcutMenu
 import dev.victorialauncher.ui.common.TouchAnchoredMenu
@@ -1477,6 +1478,9 @@ private fun FavoriteRow(
     val pressed by interaction.collectIsPressedAsState()
     val density = LocalDensity.current
     var shortcutMenu by remember { mutableStateOf(false) }
+    val shortcutSwipeAction = rememberShortcutSwipe()
+    // The swipe keeps the first lambda it was given, so it reads the row's app through this.
+    val swipedApp by rememberUpdatedState(app)
 
     Box(Modifier.fillMaxWidth()) {
         Row(
@@ -1498,7 +1502,7 @@ private fun FavoriteRow(
                         Modifier
                             .recordTouchPosition(touchPosition)
                             .swipeForShortcuts(shortcutSwipe, app.kind == EntryKind.APP) {
-                                shortcutMenu = true
+                                shortcutSwipeAction(swipedApp) { shortcutMenu = true }
                             }
                             .combinedClickable(
                                 interactionSource = interaction,
@@ -1730,6 +1734,7 @@ private fun FolderRow(
     var memberMenuOffset by remember { mutableStateOf(DpOffset.Zero) }
     val memberTouch = remember { mutableStateOf(Offset.Zero) }
     var memberShortcutFor by remember { mutableStateOf<String?>(null) }
+    val memberShortcutSwipe = rememberShortcutSwipe()
 
     Column {
         Box(Modifier.fillMaxWidth()) {
@@ -1906,7 +1911,7 @@ private fun FolderRow(
                             )
                             .recordTouchPosition(memberTouch)
                             .swipeForShortcuts(shortcutSwipe, member.kind == EntryKind.APP) {
-                                memberShortcutFor = member.key
+                                memberShortcutSwipe(member) { memberShortcutFor = member.key }
                             }
                             // A long press used to throw the app straight out of the folder,
                             // with no warning and no undo, while everywhere else on this
