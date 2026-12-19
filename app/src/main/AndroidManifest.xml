@@ -55,6 +55,24 @@
             </intent-filter>
         </activity>
 
+        <!-- Fork: «Звонок Claude» — its own entry in app pickers (the side key's "open app"),
+             starting Claude Duet's voice-chat shortcut. Shows nothing and leaves no trace. -->
+        <activity
+            android:name=".shortcut.ClaudeCallActivity"
+            android:exported="true"
+            android:label="Звонок Claude"
+            android:icon="@drawable/ic_claude_call"
+            android:roundIcon="@drawable/ic_claude_call"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="dev.victorialauncher.claudecall"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".widget.WidgetPickerActivity"
             android:exported="false"
