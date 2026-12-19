@@ -67,7 +67,7 @@ jobs:
           notes="Build of ${sha::7} from ${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" victoria-launcher-fork.apk --clobber
-            gh release edit "$TAG" --notes "$notes"
+            gh release edit "$TAG" --notes "$notes" --target "$sha"
           else
             gh release create "$TAG" victoria-launcher-fork.apk \
               --title "$TITLE" --notes "$notes" --target "$sha" --prerelease
