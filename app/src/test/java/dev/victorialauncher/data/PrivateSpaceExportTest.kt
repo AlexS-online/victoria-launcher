@@ -74,6 +74,15 @@ class PrivateSpaceExportTest {
     }
 
     @Test
+    fun `a swipe shortcut for a private app is removed, the others survive`() {
+        val raw = """{"$a":"voice","$bPrivate":"secret","$c":"compose"}"""
+        assertEquals(
+            """{"$a":"voice","$c":"compose"}""",
+            stripPrivateSpaceFromExport("swipe_shortcuts_json", raw, strip),
+        )
+    }
+
+    @Test
     fun `an icon override for a private app is removed, other overrides survive`() {
         val raw = """{"$a":"pack:x:ic_a","$bPrivate":"content://secret","$c":"pack:x:ic_c"}"""
         assertEquals(
